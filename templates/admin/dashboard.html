@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — Pixagram{% endblock %}
+{% block content %}
+<div class="admin-layout">
+
+  <!-- Sidebar Nav -->
+  <aside class="admin-sidebar">
+    <div class="admin-brand"><i class="fa fa-shield-alt"></i> Admin Panel</div>
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint=='admin.dashboard' %}active{% endif %}">
+        <i class="fa fa-tachometer-alt"></i> Dashboard
+      </a>
+      <a href="{{ url_for('admin.users') }}" class="{% if 'users' in request.endpoint %}active{% endif %}">
+        <i class="fa fa-users"></i> Users
+      </a>
+      <a href="{{ url_for('admin.posts') }}" class="{% if 'posts' in request.endpoint %}active{% endif %}">
+        <i class="fa fa-images"></i> Posts
+      </a>
+      <a href="{{ url_for('user.feed') }}" class="divider-link">
+        <i class="fa fa-arrow-left"></i> Back to Site
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Dashboard</h1>
+      <span>Welcome back, <strong>{{ current_user.username }}</strong></span>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <i class="fa fa-users stat-icon blue"></i>
+        <div class="stat-info">
+          <span class="stat-number">{{ total_users }}</span>
+          <span class="stat-label">Total Users</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <i class="fa fa-user-check stat-icon green"></i>
+        <div class="stat-info">
+          <span class="stat-number">{{ active_users }}</span>
+          <span class="stat-label">Active Users</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <i class="fa fa-user-slash stat-icon red"></i>
+        <div class="stat-info">
+          <span class="stat-number">{{ banned_users }}</span>
+          <span class="stat-label">Banned Users</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <i class="fa fa-images stat-icon purple"></i>
+        <div class="stat-info">
+          <span class="stat-number">{{ total_posts }}</span>
+          <span class="stat-label">Total Posts</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <i class="fa fa-comments stat-icon orange"></i>
+        <div class="stat-info">
+          <span class="stat-number">{{ total_comments }}</span>
+          <span class="stat-label">Comments</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="admin-two-col">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3>Recent Users</h3>
+          <a href="{{ url_for('admin.users') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>User</th><th>Email</th><th>Joined</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for user in recent_users %}
+            <tr>
+              <td>
+                <a href="{{ url_for('admin.view_user', user_id=user.id) }}">@{{ user.username }}</a>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+              <td>
+                {% if user.is_banned %}
+                  <span class="badge badge-danger">Banned</span>
+                {% else %}
+                  <span class="badge badge-success">Active</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3>Recent Posts</h3>
+          <a href="{{ url_for('admin.posts') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>Author</th><th>Type</th><th>Likes</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for post in recent_posts %}
+            <tr>
+              <td><a href="{{ url_for('admin.view_user', user_id=post.author.id) }}">@{{ post.author.username }}</a></td>
+              <td><span class="badge badge-{{ 'blue' if post.media_type=='photo' else 'purple' }}">{{ post.media_type }}</span></td>
+              <td>{{ post.like_count() }}</td>
+              <td>{{ post.created_at.strftime('%b %d') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

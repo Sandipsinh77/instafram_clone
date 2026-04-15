@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile — Pixagram{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2 class="form-title">Edit Profile</h2>
+  <form method="POST" enctype="multipart/form-data" action="{{ url_for('user.edit_profile') }}">
+    <div class="form-avatar-preview">
+      {% if current_user.profile_pic and current_user.profile_pic != 'default.jpg' %}
+        <img id="preview-img" src="{{ url_for('static', filename='uploads/photos/' + current_user.profile_pic) }}" alt="avatar"/>
+      {% else %}
+        <span class="avatar-xl">{{ current_user.username[0].upper() }}</span>
+      {% endif %}
+      <label for="profile_pic" class="btn btn-outline btn-sm mt-1">Change Photo</label>
+      <input type="file" id="profile_pic" name="profile_pic" accept="image/*" style="display:none" onchange="previewImage(this)"/>
+    </div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input class="form-control" type="text" name="full_name" value="{{ current_user.full_name }}" required/>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input class="form-control" type="text" value="{{ current_user.username }}" disabled/>
+    </div>
+    <div class="form-group">
+      <label>Bio</label>
+      <textarea class="form-control" name="bio" rows="3" placeholder="Tell people about yourself...">{{ current_user.bio }}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Website</label>
+      <input class="form-control" type="url" name="website" value="{{ current_user.website }}" placeholder="https://yoursite.com"/>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save Changes</button>
+      <a href="{{ url_for('user.profile', username=current_user.username) }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

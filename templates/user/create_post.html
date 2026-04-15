@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}New Post — Pixagram{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2 class="form-title">Share a New Post</h2>
+  <form method="POST" enctype="multipart/form-data" action="{{ url_for('user.create_post') }}">
+
+    <div class="upload-drop-zone" id="dropZone">
+      <i class="fa fa-cloud-upload-alt"></i>
+      <p>Drag & drop or <label for="media" class="upload-link">browse</label></p>
+      <p class="upload-hint">Photos: JPG, PNG, GIF, WEBP &nbsp;|&nbsp; Videos: MP4, MOV, AVI, WEBM</p>
+      <input type="file" id="media" name="media" accept="image/*,video/*" required onchange="previewMedia(this)"/>
+    </div>
+
+    <div id="media-preview" style="display:none;" class="media-preview-box">
+      <img id="preview-image" style="display:none;" alt="preview"/>
+      <video id="preview-video" style="display:none;" controls></video>
+      <button type="button" class="btn btn-outline btn-sm mt-1" onclick="clearMedia()">Change File</button>
+    </div>
+
+    <div class="form-group mt-2">
+      <label>Caption</label>
+      <textarea class="form-control" name="caption" rows="3" placeholder="Write a caption..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Share Post</button>
+      <a href="{{ url_for('user.feed') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

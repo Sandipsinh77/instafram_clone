@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Post by {{ post.author.username }} — Pixagram{% endblock %}
+{% block content %}
+<div class="post-detail-layout">
+
+  <!-- MEDIA -->
+  <div class="post-detail-media">
+    {% if post.media_type == 'photo' %}
+      <img src="{{ url_for('static', filename='uploads/photos/' + post.media_url) }}" alt="post"/>
+    {% else %}
+      <video src="{{ url_for('static', filename='uploads/videos/' + post.media_url) }}" controls autoplay muted loop></video>
+    {% endif %}
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="post-detail-side">
+
+    <!-- Author -->
+    <div class="post-header">
+      <a href="{{ url_for('user.profile', username=post.author.username) }}" class="post-author-link">
+        {% if post.author.profile_pic and post.author.profile_pic != 'default.jpg' %}
+          <img class="post-avatar" src="{{ url_for('static', filename='uploads/photos/' + post.author.profile_pic) }}" alt="avatar"/>
+        {% else %}
+          <span class="post-avatar-placeholder">{{ post.author.username[0].upper() }}</span>
+        {% endif %}
+        <div>
+          <span class="post-username">{{ post.author.username }}</span>
+          <span class="post-time">{{ post.created_at.strftime('%B %d, %Y') }}</span>
+        </div>
+      </a>
+      {% if current_user.id == post.user_id or current_user.is_admin %}
+      <form method="POST" action="{{ url_for('user.delete_post', post_id=post.id) }}"
+            onsubmit="return confirm('Delete this post?')" style="margin-left:auto">
+        <button class="btn-icon text-danger" type="submit" title="Delete post"><i class="fa fa-trash"></i></button>
+      </form>
+      {% endif %}
+    </div>
+
+    <!-- Caption -->
+    {% if post.caption %}
+    <div class="detail-caption">
+      <strong>{{ post.author.username }}</strong> {{ post.caption }}
+    </div>
+    {% endif %}
+
+    <!-- Comments List -->
+    <div class="comments-list">
+      {% for comment in comments %}
+      <div class="comment-item">
+        <a href="{{ url_for('user.profile', username=comment.commenter.username) }}" class="comment-avatar-link">
+          {% if comment.commenter.profile_pic and comment.commenter.profile_pic != 'default.jpg' %}
+            <img class="comment-avatar" src="{{ url_for('static', filename='uploads/photos/' + comment.commenter.profile_pic) }}" alt="av"/>
+          {% else %}
+            <span class="comment-avatar-placeholder">{{ comment.commenter.username[0].upper() }}</span>
+          {% endif %}
+        </a>
+        <div class="comment-body">
+          <a href="{{ url_for('user.profile', username=comment.commenter.username) }}" class="comment-username">
+            {{ comment.commenter.username }}
+          </a>
+          <span class="comment-text">{{ comment.body }}</span>
+          <span class="comment-time">{{ comment.created_at.strftime('%b %d') }}</span>
+        </div>
+        {% if current_user.id == comment.user_id or current_user.is_admin %}
+        <form method="POST" action="{{ url_for('user.delete_comment', comment_id=comment.id) }}" class="comment-delete">
+          <button class="btn-icon text-danger" type="submit" title="Delete"><i class="fa fa-times"></i></button>
+        </form>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="no-comments">No comments yet. Be the first!</p>
+      {% endfor %}
+    </div>
+
+    <!-- Like + Comment Actions -->
+    <div class="detail-actions">
+      <button class="like-btn {% if post.is_liked_by(current_user) %}liked{% endif %}"
+              data-post-id="{{ post.id }}"
+              onclick="toggleLike({{ post.id }}, this)">
+        <i class="{% if post.is_liked_by(current_user) %}fa{% else %}far{% endif %} fa-heart"></i>
+      </button>
+      <span class="like-count" id="like-count-{{ post.id }}">{{ post.like_count() }}</span>
+      <span class="likes-label">likes</span>
+    </div>
+
+    <!-- Add Comment -->
+    <form method="POST" action="{{ url_for('user.add_comment', post_id=post.id) }}" class="comment-form">
+      <input class="form-control" type="text" name="body" placeholder="Add a comment…" required maxlength="500"/>
+      <button class="btn btn-primary btn-sm" type="submit">Post</button>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

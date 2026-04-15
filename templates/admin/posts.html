@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Manage Posts — Admin{% endblock %}
+{% block content %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-brand"><i class="fa fa-shield-alt"></i> Admin Panel</div>
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin.dashboard') }}"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+      <a href="{{ url_for('admin.users') }}"><i class="fa fa-users"></i> Users</a>
+      <a href="{{ url_for('admin.posts') }}" class="active"><i class="fa fa-images"></i> Posts</a>
+      <a href="{{ url_for('user.feed') }}" class="divider-link"><i class="fa fa-arrow-left"></i> Back to Site</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Post Management</h1>
+      <span>{{ posts.total }} total posts</span>
+    </div>
+
+    <div class="admin-card">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Preview</th>
+            <th>Author</th>
+            <th>Type</th>
+            <th>Caption</th>
+            <th>Likes</th>
+            <th>Comments</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in posts.items %}
+          <tr>
+            <td>{{ post.id }}</td>
+            <td>
+              <a href="{{ url_for('user.view_post', post_id=post.id) }}" target="_blank">
+                {% if post.media_type == 'photo' %}
+                  <img class="table-thumb" src="{{ url_for('static', filename='uploads/photos/' + post.media_url) }}" alt="thumb"/>
+                {% else %}
+                  <span class="video-thumb-icon"><i class="fa fa-film"></i></span>
+                {% endif %}
+              </a>
+            </td>
+            <td><a href="{{ url_for('admin.view_user', user_id=post.author.id) }}">@{{ post.author.username }}</a></td>
+            <td><span class="badge badge-{{ 'blue' if post.media_type=='photo' else 'purple' }}">{{ post.media_type }}</span></td>
+            <td class="caption-cell">{{ post.caption[:60] }}{% if post.caption|length > 60 %}…{% endif %}</td>
+            <td>{{ post.like_count() }}</td>
+            <td>{{ post.comment_count() }}</td>
+            <td>{{ post.created_at.strftime('%b %d, %Y') }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.delete_post', post_id=post.id) }}"
+                    onsubmit="return confirm('Delete this post?')">
+                <button class="btn btn-danger btn-xs" type="submit" title="Delete">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-center">No posts found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if posts.pages > 1 %}
+      <div class="pagination mt-2">
+        {% if posts.has_prev %}
+          <a href="{{ url_for('admin.posts', page=posts.prev_num) }}" class="btn btn-outline">← Prev</a>
+        {% endif %}
+        <span class="page-info">Page {{ posts.page }} of {{ posts.pages }}</span>
+        {% if posts.has_next %}
+          <a href="{{ url_for('admin.posts', page=posts.next_num) }}" class="btn btn-outline">Next →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

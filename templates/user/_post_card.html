@@ -1,0 +1,56 @@
+<article class="post-card" id="post-{{ post.id }}">
+  <div class="post-header">
+    <a href="{{ url_for('user.profile', username=post.author.username) }}" class="post-author-link">
+      {% if post.author.profile_pic and post.author.profile_pic != 'default.jpg' %}
+        <img class="post-avatar" src="{{ url_for('static', filename='uploads/photos/' + post.author.profile_pic) }}" alt="avatar"/>
+      {% else %}
+        <span class="post-avatar-placeholder">{{ post.author.username[0].upper() }}</span>
+      {% endif %}
+      <span class="post-username">{{ post.author.username }}</span>
+    </a>
+    <span class="post-time" title="{{ post.created_at }}">{{ post.created_at.strftime('%b %d') }}</span>
+  </div>
+
+  <div class="post-media">
+    <a href="{{ url_for('user.view_post', post_id=post.id) }}">
+      {% if post.media_type == 'photo' %}
+        <img src="{{ url_for('static', filename='uploads/photos/' + post.media_url) }}" alt="post" loading="lazy"/>
+      {% else %}
+        <video src="{{ url_for('static', filename='uploads/videos/' + post.media_url) }}" controls preload="metadata"></video>
+      {% endif %}
+    </a>
+  </div>
+
+  <div class="post-actions">
+    <button class="like-btn {% if post.is_liked_by(current_user) %}liked{% endif %}"
+            data-post-id="{{ post.id }}"
+            onclick="toggleLike({{ post.id }}, this)">
+      <i class="{% if post.is_liked_by(current_user) %}fa{% else %}far{% endif %} fa-heart"></i>
+    </button>
+    <a href="{{ url_for('user.view_post', post_id=post.id) }}" class="comment-icon">
+      <i class="far fa-comment"></i>
+    </a>
+    {% if current_user.id == post.user_id or current_user.is_admin %}
+    <form method="POST" action="{{ url_for('user.delete_post', post_id=post.id) }}"
+          style="margin-left:auto" onsubmit="return confirm('Delete this post?')">
+      <button class="btn-icon text-danger" type="submit" title="Delete"><i class="fa fa-trash"></i></button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="post-likes">
+    <span class="like-count" id="like-count-{{ post.id }}">{{ post.like_count() }}</span> likes
+  </div>
+
+  {% if post.caption %}
+  <div class="post-caption">
+    <strong>{{ post.author.username }}</strong> {{ post.caption }}
+  </div>
+  {% endif %}
+
+  <div class="post-comment-count">
+    <a href="{{ url_for('user.view_post', post_id=post.id) }}">
+      View all {{ post.comment_count() }} comments
+    </a>
+  </div>
+</article>

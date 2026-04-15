@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Pixagram{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="navbar">
+  <a href="{{ url_for('user.feed') }}" class="nav-logo">Pixagram</a>
+  <div class="nav-search">
+    <form action="{{ url_for('user.explore') }}" method="GET">
+      <i class="fa fa-search"></i>
+      <input type="text" name="q" placeholder="Search posts..." value="{{ request.args.get('q','') }}"/>
+    </form>
+  </div>
+  <div class="nav-links">
+    <a href="{{ url_for('user.feed') }}" title="Home"><i class="fa fa-home"></i></a>
+    <a href="{{ url_for('user.explore') }}" title="Explore"><i class="fa fa-compass"></i></a>
+    <a href="{{ url_for('user.create_post') }}" title="New Post"><i class="fa fa-plus-square"></i></a>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('admin.dashboard') }}" title="Admin"><i class="fa fa-shield-alt"></i></a>
+    {% endif %}
+    <a href="{{ url_for('user.profile', username=current_user.username) }}" class="nav-avatar" title="Profile">
+      {% if current_user.profile_pic and current_user.profile_pic != 'default.jpg' %}
+        <img src="{{ url_for('static', filename='uploads/photos/' + current_user.profile_pic) }}" alt="avatar"/>
+      {% else %}
+        <span class="avatar-placeholder">{{ current_user.username[0].upper() }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('auth.logout') }}" title="Logout"><i class="fa fa-sign-out-alt"></i></a>
+  </div>
+</nav>
+{% endif %}
+
+<main class="main-content {% if not current_user.is_authenticated %}auth-layout{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">
+          <i class="fa {% if cat=='success' %}fa-check-circle{% elif cat=='danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+          {{ msg }}
+          <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
